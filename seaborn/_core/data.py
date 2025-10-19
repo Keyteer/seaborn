@@ -4,7 +4,7 @@ Components for parsing variable assignments and internally representing plot dat
 from __future__ import annotations
 
 from collections.abc import Mapping, Sized
-from typing import cast
+from typing import cast, TYPE_CHECKING
 import warnings
 
 import pandas as pd
@@ -12,6 +12,37 @@ from pandas import DataFrame
 
 from seaborn._core.typing import DataSource, VariableSpec, ColumnName
 from seaborn.utils import _version_predates
+
+if TYPE_CHECKING:
+    from seaborn._core.plot import PlotConfig
+
+
+def _copy_dataframe_if_needed(df: DataFrame, config: PlotConfig | None = None) -> DataFrame:
+    """
+    Copy a DataFrame only if memory efficient mode is disabled.
+    
+    Parameters
+    ----------
+    df : DataFrame
+        The DataFrame to potentially copy
+    config : PlotConfig, optional
+        Plot configuration object. If None, will import and use the global config.
+        
+    Returns
+    -------
+    DataFrame
+        The original DataFrame if memory efficient mode is enabled, 
+        otherwise a copy (shallow by default)
+    """
+    if config is None:
+        # Import here to avoid circular imports
+        from seaborn._core.plot import Plot
+        config = Plot.config
+    
+    if config.memory_efficient:
+        return df
+    else:
+        return df.copy(deep=False)
 
 
 class PlotData:

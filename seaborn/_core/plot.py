@@ -219,6 +219,7 @@ class PlotConfig:
 
         self._theme = ThemeConfig()
         self._display = {"format": "png", "scaling": .85, "hidpi": True}
+        self._memory_efficient = False
 
     @property
     def theme(self) -> dict[str, Any]:
@@ -244,6 +245,24 @@ class PlotConfig:
 
         """
         return self._display
+
+    @property
+    def memory_efficient(self) -> bool:
+        """
+        Boolean flag controlling memory efficiency behavior for large datasets.
+
+        When True, seaborn will avoid copying input data when possible, which can
+        significantly reduce memory usage for large datasets. However, this may
+        cause unexpected behavior if the original data is modified during plotting.
+
+        Default is False for backward compatibility.
+        """
+        return self._memory_efficient
+
+    @memory_efficient.setter
+    def memory_efficient(self, value: bool) -> None:
+        """Set the memory efficiency flag."""
+        self._memory_efficient = bool(value)
 
 
 # ---- The main interface for declarative plotting --------------------------------- #
@@ -1659,7 +1678,8 @@ class Plotter:
                     sub_vars.update(subplot_keys)
 
                     # TODO need copy(deep=...) policy (here, above, anywhere else?)
-                    yield sub_vars, df_subset.copy(), view["ax"]
+                    from seaborn._core.data import _copy_dataframe_if_needed
+                    yield sub_vars, _copy_dataframe_if_needed(df_subset), view["ax"]
 
         return split_generator
 

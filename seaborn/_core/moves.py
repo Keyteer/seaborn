@@ -8,6 +8,7 @@ from pandas import DataFrame
 from seaborn._core.groupby import GroupBy
 from seaborn._core.scales import Scale
 from seaborn._core.typing import Default
+from seaborn._core.data import _copy_dataframe_if_needed
 
 default = Default()
 
@@ -54,7 +55,7 @@ class Jitter(Move):
         self, data: DataFrame, groupby: GroupBy, orient: str, scales: dict[str, Scale],
     ) -> DataFrame:
 
-        data = data.copy()
+        data = _copy_dataframe_if_needed(data)
         rng = np.random.default_rng(self.seed)
 
         def jitter(data, col, scale):
@@ -212,7 +213,7 @@ class Shift(Move):
         self, data: DataFrame, groupby: GroupBy, orient: str, scales: dict[str, Scale],
     ) -> DataFrame:
 
-        data = data.copy(deep=False)
+        data = _copy_dataframe_if_needed(data)
         data["x"] = data["x"] + self.x
         data["y"] = data["y"] + self.y
         return data
